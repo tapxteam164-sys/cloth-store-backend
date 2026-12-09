@@ -10,8 +10,13 @@ export function errorHandler(err, req, res, next) {
     });
   }
 
-  const status = err.statusCode || 500;
+  // Prisma "unique constraint" error, e.g. email or phone already used
+  if (err.code === "P2002") {
+    const field = err.meta?.target?.join(", ") || "value";
+    return res.status(409).json({ success: false, message: `That ${field} is already in use` });
+  }
 
+  const status = err.statusCode || 500;
   if (status === 500) console.error(err);
 
   res.status(status).json({
