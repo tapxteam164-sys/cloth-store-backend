@@ -8,6 +8,9 @@ import { errorHandler } from "./middleware/errorHandler.js";
 
 import authRoutes from "./modules/auth/auth.routes.js";
 import usersRoutes from "./modules/users/users.routes.js";
+import { requireAuth, requireAdmin } from "./middleware/auth.js";
+import { publicRouter as categoriesPublic, adminRouter as categoriesAdmin } from "./modules/categories/categories.routes.js";
+import { publicRouter as productsPublic, adminRouter as productsAdmin } from "./modules/products/products.routes.js";
 
 const app = express();
 
@@ -18,6 +21,13 @@ app.use(morgan("dev"));
 
 app.use("/api/auth", authRoutes);
 app.use("/api/users", usersRoutes);
+app.use("/api/categories", categoriesPublic);
+app.use("/api/products", productsPublic);
+
+// Everything under /api/admin needs a logged-in admin
+app.use("/api/admin", requireAuth, requireAdmin);
+app.use("/api/admin/categories", categoriesAdmin);
+app.use("/api/admin/products", productsAdmin);
 
 app.get("/api/health", (req, res) => {
   res.json({ success: true, message: "Server is running" });

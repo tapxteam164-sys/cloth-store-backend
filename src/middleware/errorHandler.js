@@ -16,6 +16,11 @@ export function errorHandler(err, req, res, next) {
     return res.status(409).json({ success: false, message: `That ${field} is already in use` });
   }
 
+    // Prisma "record not found" error, e.g. updating a product that doesn't exist
+  if (err.code === "P2025") {
+    return res.status(404).json({ success: false, message: "Item not found" });
+  }
+
   const status = err.statusCode || 500;
   if (status === 500) console.error(err);
 
