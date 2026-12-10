@@ -41,6 +41,26 @@ export async function issueOtp(user, purpose) {
   await sendOtpEmail(user, code, purpose);
 }
 
+// Finds the latest unused code, checks expiry and attempts, compares it
+async function checkOtp(user, purpose, code) {
+  const otp = await prisma.otpCode.findFirst({
+    where: { userId: user.id, purpose, usedAt: null },
+    orderBy: { createdAt: "desc" },
+  });
+
+  if (!otp || otp.expiresAt < new Date()) throw new AppError("Invalid or expired code", 400);
+  if (otp.attempts >= MAX_OTP_ATTEMPTS) {
+    throw new AppError("Too many wrong attempts. Request a new code.", 429);
+  }
+
+  const match = await bcrypt.compare(code, otp.codeHash);
+  if (!match) {
+    await prisma.otpCode.update({ where: { id: otp.id }, data: { attempts: { increment: 1 } } });
+    throw new AppError("Invalid or expired code", 400);
+  }
+  return otp;
+}
+
 export async function register({ name, email, phone, password }) {
   const passwordHash = await bcrypt.hash(password, 12);
   const existing = await prisma.user.findUnique({ where: { email } });
@@ -65,21 +85,7 @@ export async function verifyOtp({ email, code }) {
   const user = await prisma.user.findUnique({ where: { email } });
   if (!user) throw new AppError("Invalid or expired code", 400);
 
-  const otp = await prisma.otpCode.findFirst({
-    where: { userId: user.id, purpose: "VERIFY_ACCOUNT", usedAt: null },
-    orderBy: { createdAt: "desc" },
-  });
-
-  if (!otp || otp.expiresAt < new Date()) throw new AppError("Invalid or expired code", 400);
-  if (otp.attempts >= MAX_OTP_ATTEMPTS) {
-    throw new AppError("Too many wrong attempts. Request a new code.", 429);
-  }
-
-  const match = await bcrypt.compare(code, otp.codeHash);
-  if (!match) {
-    await prisma.otpCode.update({ where: { id: otp.id }, data: { attempts: { increment: 1 } } });
-    throw new AppError("Invalid or expired code", 400);
-  }
+  const otp = await checkOtp(user, "VERIFY_ACCOUNT", code);
 
   const [verifiedUser] = await prisma.$transaction([
     prisma.user.update({ where: { id: user.id }, data: { isVerified: true } }),
@@ -112,4 +118,26 @@ export async function login({ email, password }) {
 export async function getMe(userId) {
   const user = await prisma.user.findUnique({ where: { id: userId } });
   return { user: safeUser(user) };
+}
+
+export async function forgotPassword({ email }) {
+  const user = await prisma.user.findUnique({ where: { email } });
+  // Same answer whether or not the account exists
+  if (user && user.isVerified) await issueOtp(user, "RESET_PASSWORD");
+  return { message: "If an account exists for that email, a reset code has been sent." };
+}
+
+export async function resetPassword({ email, code, newPassword }) {
+  const user = await prisma.user.findUnique({ where: { email } });
+  if (!user) throw new AppError("Invalid or expired code", 400);
+
+  const otp = await checkOtp(user, "RESET_PASSWORD", code);
+  const passwordHash = await bcrypt.hash(newPassword, 12);
+
+  await prisma.$transaction([
+    prisma.user.update({ where: { id: user.id }, data: { passwordHash } }),
+    prisma.otpCode.update({ where: { id: otp.id }, data: { usedAt: new Date() } }),
+  ]);
+
+  return { message: "Password changed. You can now log in." };
 }

@@ -25,3 +25,13 @@ export const me = asyncHandler(async (req, res) => {
   const result = await authService.getMe(req.user.id);
   res.json({ success: true, ...result });
 });
+
+export const forgotPassword = asyncHandler(async (req, res) => {
+  const result = await authService.forgotPassword(req.body);
+  res.json({ success: true, ...result });
+});
+
+export const resetPassword = asyncHandler(async (req, res) => {
+  const result = await authService.resetPassword(req.body);
+  res.json({ success: true, ...result });
+});

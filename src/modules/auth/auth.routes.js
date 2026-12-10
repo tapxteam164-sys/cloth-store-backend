@@ -8,6 +8,8 @@ import {
   verifyOtpSchema,
   resendOtpSchema,
   loginSchema,
+  forgotPasswordSchema,
+  resetPasswordSchema
 } from "./auth.schemas.js";
 
 const router = Router();
@@ -17,5 +19,7 @@ router.post("/verify-otp", otpLimiter, validate(verifyOtpSchema), c.verifyOtp);
 router.post("/resend-otp", otpLimiter, validate(resendOtpSchema), c.resendOtp);
 router.post("/login", loginLimiter, validate(loginSchema), c.login);
 router.get("/me", requireAuth, c.me);
+router.post("/forgot-password", otpLimiter, validate(forgotPasswordSchema), c.forgotPassword);
+router.post("/reset-password", otpLimiter, validate(resetPasswordSchema), c.resetPassword);
 
 export default router;
