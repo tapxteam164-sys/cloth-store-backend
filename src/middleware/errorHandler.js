@@ -21,6 +21,12 @@ export function errorHandler(err, req, res, next) {
     return res.status(404).json({ success: false, message: "Item not found" });
   }
 
+    if (err.name === "MulterError") {
+    const message =
+      err.code === "LIMIT_FILE_SIZE" ? "Each image must be 5MB or less" : err.message;
+    return res.status(400).json({ success: false, message });
+  }
+  
   const status = err.statusCode || 500;
   if (status === 500) console.error(err);
 

@@ -11,6 +11,8 @@ import usersRoutes from "./modules/users/users.routes.js";
 import { requireAuth, requireAdmin } from "./middleware/auth.js";
 import { publicRouter as categoriesPublic, adminRouter as categoriesAdmin } from "./modules/categories/categories.routes.js";
 import { publicRouter as productsPublic, adminRouter as productsAdmin } from "./modules/products/products.routes.js";
+import cartRoutes from "./modules/cart/cart.routes.js";
+import wishlistRoutes from "./modules/wishlist/wishlist.routes.js";
 
 const app = express();
 
@@ -28,6 +30,8 @@ app.use("/api/products", productsPublic);
 app.use("/api/admin", requireAuth, requireAdmin);
 app.use("/api/admin/categories", categoriesAdmin);
 app.use("/api/admin/products", productsAdmin);
+app.use("/api/cart", cartRoutes);
+app.use("/api/wishlist", wishlistRoutes);
 
 app.get("/api/health", (req, res) => {
   res.json({ success: true, message: "Server is running" });
