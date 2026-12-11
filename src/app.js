@@ -14,12 +14,19 @@ import { publicRouter as productsPublic, adminRouter as productsAdmin } from "./
 import cartRoutes from "./modules/cart/cart.routes.js";
 import wishlistRoutes from "./modules/wishlist/wishlist.routes.js";
 import { customerRouter as ordersCustomer, adminRouter as ordersAdmin } from "./modules/orders/orders.routes.js";
+import paymentsRoutes from "./modules/payments/payments.routes.js";
 
 const app = express();
 
 app.use(helmet());
 app.use(cors({ origin: env.CLIENT_URL, credentials: true }));
-app.use(express.json());
+app.use(
+  express.json({
+    verify: (req, _res, buf) => {
+      req.rawBody = buf; // saved for the Paystack webhook signature check
+    },
+  })
+);
 app.use(morgan("dev"));
 
 app.use("/api/auth", authRoutes);
@@ -36,6 +43,7 @@ app.use("/api/admin/orders", ordersAdmin);
 app.use("/api/cart", cartRoutes);
 app.use("/api/wishlist", wishlistRoutes);
 app.use("/api/orders", ordersCustomer);
+app.use("/api/payments", paymentsRoutes);
 
 
 app.get("/api/health", (req, res) => {

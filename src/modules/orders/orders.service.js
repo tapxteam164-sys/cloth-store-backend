@@ -204,7 +204,13 @@ export async function updateStatus(id, status) {
   const updated = await prisma.order.update({ where: { id }, data: { status } });
 
   const msg = STATUS_MESSAGES[status];
-  await notifyUser(order.user, { type: msg.type, title: msg.title, message: msg.text(order.orderNumber) });
+  
+    await notifyUser(order.user, {
+    type: msg.type,
+    title: msg.title,
+    message: msg.text(order.orderNumber),
+    whatsapp: status === "READY",
+  });
 
   return { order: updated };
 }
