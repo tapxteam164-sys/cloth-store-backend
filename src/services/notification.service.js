@@ -54,3 +54,23 @@ export async function sendOtpEmail(user, code, purpose) {
     throw new AppError("Could not send the email. Please try again.", 502);
   }
 }
+
+export async function notifyUser(user, { type, title, message }) {
+  let status = "SENT";
+  try {
+    await sendEmail({ to: user.email, subject: title, text: `Hello ${user.name},\n\n${message}` });
+  } catch (err) {
+    console.error("Email failed:", err.message);
+    status = "FAILED";
+  }
+
+  await prisma.notification.createMany({
+    data: [
+      {
+        userId: user.id, type, channel: "EMAIL", title, message, status,
+        sentAt: status === "SENT" ? new Date() : null,
+      },
+      { userId: user.id, type, channel: "IN_APP", title, message, status: "SENT", sentAt: new Date() },
+    ],
+  });
+}
