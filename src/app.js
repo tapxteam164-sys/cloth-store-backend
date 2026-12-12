@@ -18,6 +18,8 @@ import paymentsRoutes from "./modules/payments/payments.routes.js";
 import notificationsRoutes from "./modules/notifications/notifications.routes.js";
 import { customerRouter as requestsCustomer, adminRouter as requestsAdmin } from "./modules/requests/requests.routes.js";
 import { productReviewsRouter, myReviewsRouter, adminRouter as reviewsAdmin } from "./modules/reviews/reviews.routes.js";
+import { auditAdminActions } from "./middleware/auditLog.js";
+import adminRoutes from "./modules/admin/admin.routes.js";
 
 const app = express();
 
@@ -44,6 +46,8 @@ app.use("/api/admin/products", productsAdmin);
 app.use("/api/admin/orders", ordersAdmin);
 app.use("/api/admin/requests", requestsAdmin);
 app.use("/api/admin/reviews", reviewsAdmin);
+app.use("/api/admin", requireAuth, requireAdmin, auditAdminActions);
+app.use("/api/admin", adminRoutes);
 
 app.use("/api/cart", cartRoutes);
 app.use("/api/wishlist", wishlistRoutes);

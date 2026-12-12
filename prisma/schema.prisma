@@ -76,6 +76,7 @@ model User {
   isVerified   Boolean  @default(false)
   createdAt    DateTime @default(now())
   updatedAt    DateTime @updatedAt
+  isBlocked    Boolean  @default(false)
 
   addresses        Address[]
   otpCodes         OtpCode[]

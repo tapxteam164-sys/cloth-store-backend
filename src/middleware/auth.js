@@ -17,10 +17,10 @@ export const requireAuth = asyncHandler(async (req, res, next) => {
 
   const user = await prisma.user.findUnique({
     where: { id: payload.sub },
-    select: { id: true, role: true, isVerified: true },
+    select: { id: true, role: true, isVerified: true, isBlocked: true },
   });
   if (!user || !user.isVerified) throw new AppError("Account not found or not verified", 401);
-
+  if (user.isBlocked) throw new AppError("Your account has been suspended", 403);
   req.user = user;
   next();
 });

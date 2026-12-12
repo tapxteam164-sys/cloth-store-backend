@@ -106,7 +106,7 @@ export async function login({ email, password }) {
   const user = await prisma.user.findUnique({ where: { email } });
   const valid = user && (await bcrypt.compare(password, user.passwordHash));
   if (!valid) throw new AppError("Invalid email or password", 401);
-
+  if (user.isBlocked) throw new AppError("Your account has been suspended. Please contact support.", 403);
   if (!user.isVerified) {
     await issueOtp(user, "VERIFY_ACCOUNT");
     throw new AppError("Please verify your email first. We've sent you a new code.", 403);
