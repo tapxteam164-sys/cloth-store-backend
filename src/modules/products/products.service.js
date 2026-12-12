@@ -2,6 +2,7 @@ import crypto from "node:crypto";
 import { prisma } from "../../config/prisma.js";
 import { AppError } from "../../utils/AppError.js";
 import { slugify } from "../../utils/slugify.js";
+import { withStockAlert } from "../../services/stockAlerts.service.js";
 
 // ── helpers ──
 async function uniqueSlug(name) {
@@ -136,9 +137,11 @@ export async function addVariant(productId, data) {
   });
   if (exists) throw new AppError("That size and color already exists for this product", 409);
 
-  const variant = await prisma.productVariant.create({
-    data: { ...data, productId, sku: makeSku(product.slug, data) },
-  });
+  const variant = await withStockAlert(productId, () =>
+    prisma.productVariant.create({
+      data: { ...data, productId, sku: makeSku(product.slug, data) },
+    })
+  );
   return { variant };
 }
 
@@ -157,8 +160,9 @@ export async function updateVariant(id, data) {
     data.sku = makeSku(current.product.slug, { size, color });
   }
 
-  const variant = await prisma.productVariant.update({ where: { id }, data });
-  return { variant };
+  const variant = await withStockAlert(current.productId, () =>
+    prisma.productVariant.update({ where: { id }, data })
+  );
 }
 
 export async function deleteVariant(id) {

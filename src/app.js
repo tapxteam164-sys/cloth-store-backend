@@ -15,6 +15,9 @@ import cartRoutes from "./modules/cart/cart.routes.js";
 import wishlistRoutes from "./modules/wishlist/wishlist.routes.js";
 import { customerRouter as ordersCustomer, adminRouter as ordersAdmin } from "./modules/orders/orders.routes.js";
 import paymentsRoutes from "./modules/payments/payments.routes.js";
+import notificationsRoutes from "./modules/notifications/notifications.routes.js";
+import { customerRouter as requestsCustomer, adminRouter as requestsAdmin } from "./modules/requests/requests.routes.js";
+import { productReviewsRouter, myReviewsRouter, adminRouter as reviewsAdmin } from "./modules/reviews/reviews.routes.js";
 
 const app = express();
 
@@ -39,11 +42,17 @@ app.use("/api/admin", requireAuth, requireAdmin);
 app.use("/api/admin/categories", categoriesAdmin);
 app.use("/api/admin/products", productsAdmin);
 app.use("/api/admin/orders", ordersAdmin);
+app.use("/api/admin/requests", requestsAdmin);
+app.use("/api/admin/reviews", reviewsAdmin);
 
 app.use("/api/cart", cartRoutes);
 app.use("/api/wishlist", wishlistRoutes);
 app.use("/api/orders", ordersCustomer);
 app.use("/api/payments", paymentsRoutes);
+app.use("/api/notifications", notificationsRoutes);
+app.use("/api/requests", requestsCustomer);
+app.use("/api/products", productReviewsRouter);
+app.use("/api/reviews", myReviewsRouter);
 
 
 app.get("/api/health", (req, res) => {

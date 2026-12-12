@@ -3,6 +3,7 @@ import { prisma } from "../../config/prisma.js";
 import { env } from "../../config/env.js";
 import { AppError } from "../../utils/AppError.js";
 import { notifyUser } from "../../services/notification.service.js";
+import { withStockAlert } from "../../services/stockAlerts.service.js";
 
 // Small helper to talk to Paystack
 async function paystack(method, path, body) {
